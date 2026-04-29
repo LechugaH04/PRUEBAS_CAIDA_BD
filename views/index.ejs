@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios - MongoDB RP</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+        }
+
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .node-card { transition: all 0.3s ease; }
+        .RSPrimary { border-left: 10px solid #198754; background-color: #e8f5e9; }
+        .RSSecondary { border-left: 10px solid #0dcaf0; background-color: #e0f7fa; }
+        .Arbiter { border-left: 10px solid #ffc107; background-color: #fffde7; }
+        .Unknown { border-left: 10px solid #dc3545; background-color: #ffebee; opacity: 0.7; }
+    </style>
+</head>
+
+<body class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary">Base de Datos Replicada</h1>
+        <p class="lead text-muted">Alta disponibilidad con MongoDB Replica Set</p>
+    </div>
+
+    <% if (typeof nodes !== 'undefined' && nodes.length > 0) { %>
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex gap-3 overflow-auto pb-3 justify-content-center">
+                <% nodes.forEach(node => { %>
+                    <div class="card shadow-sm node-card <%= node.type %> p-3" style="min-width: 220px;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge <%= node.status === 'online' ? 'bg-success' : 'bg-danger' %>">
+                                <%= node.status %>
+                            </span>
+                            <small class="text-muted fw-bold"><%= node.type %></small>
+                        </div>
+                        <div class="small font-monospace text-truncate"><%= node.address %></div>
+                    </div>
+                <% }) %>
+            </div>
+            <p class="text-center mt-2 small text-muted">Nodo Primario Actual: <strong><%= nodoActivo %></strong></p>
+        </div>
+    </div>
+    <% } %>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-4">
+                <h5 class="card-title mb-4">Registrar Nuevo Usuario</h5>
+                <form action="/agregar" method="POST">
+                    <div class="mb-3">
+                        <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="email" name="email" class="form-control" placeholder="Correo electrónico" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="number" name="edad" class="form-control" placeholder="Edad" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">Guardar en Clúster</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm overflow-hidden">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="px-4">Nombre</th>
+                            <th>Email</th>
+                            <th class="text-center">Edad</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (usuarios.length===0) { %>
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">No hay registros. El clúster está
+                                    vacío.</td>
+                            </tr>
+                            <% } %>
+                                <% usuarios.forEach(user=> { %>
+                                    <tr>
+                                        <td class="px-4 align-middle fw-semibold">
+                                            <%= user.nombre %>
+                                        </td>
+                                        <td class="align-middle">
+                                            <%= user.email %>
+                                        </td>
+                                        <td class="align-middle text-center">
+                                            <%= user.edad %>
+                                        </td>
+                                        <td class="text-center p-3">
+                                            <a href="/eliminar/<%= user._id %>"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('¿Estás seguro de eliminar este usuario?')">Eliminar</a>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
